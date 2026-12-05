@@ -9,6 +9,7 @@ from flask import Flask, request, jsonify
 from anthropic import Anthropic
 from notion_client import Client
 from youtube_transcript_api import YouTubeTranscriptApi
+from youtube_transcript_api.proxies import WebshareProxyConfig
 
 app = Flask(__name__)
 
@@ -62,9 +63,22 @@ def get_video_id(video_url):
     return video_url.split("v=")[-1].split("&")[0]
 
 
+def get_ytt_client():
+    proxy_user = os.environ.get("WEBSHARE_PROXY_USERNAME")
+    proxy_pass = os.environ.get("WEBSHARE_PROXY_PASSWORD")
+    if proxy_user and proxy_pass:
+        return YouTubeTranscriptApi(
+            proxy_config=WebshareProxyConfig(
+                proxy_username=proxy_user,
+                proxy_password=proxy_pass,
+            )
+        )
+    return YouTubeTranscriptApi()
+
+
 def get_transcript(video_url):
     video_id = get_video_id(video_url)
-    ytt = YouTubeTranscriptApi()
+    ytt = get_ytt_client()
     transcript_list = ytt.list(video_id)
     available = [t.language_code for t in transcript_list]
     transcript = transcript_list.find_transcript(available).fetch()
