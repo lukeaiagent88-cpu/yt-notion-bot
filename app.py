@@ -73,16 +73,13 @@ def get_transcript(video_url):
 
 def get_video_info(video_url):
     video_id = get_video_id(video_url)
-    url = f"https://www.youtube.com/watch?v={video_id}"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8")
-    title_start = html.find('"title":"') + 9
-    title_end = html.find('"', title_start)
-    title = html[title_start:title_end]
-    channel_start = html.find('"ownerChannelName":"') + 20
-    channel_end = html.find('"', channel_start)
-    channel = html[channel_start:channel_end]
-    return title, channel
+    oembed_url = (
+        "https://www.youtube.com/oembed?url="
+        f"https://www.youtube.com/watch%3Fv%3D{video_id}&format=json"
+    )
+    req = urllib.request.Request(oembed_url, headers={"User-Agent": "Mozilla/5.0"})
+    data = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8"))
+    return data.get("title", "Без назви"), data.get("author_name", "Невідомий канал")
 
 
 def suggest_destination(video_title, channel_name):
