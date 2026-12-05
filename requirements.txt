@@ -3,4 +3,4 @@ gunicorn
 requests
 anthropic
 notion-client
-youtube-transcript-api
+youtube-transcript-api[proxy]
